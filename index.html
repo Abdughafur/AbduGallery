@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AbduGallery</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 100vh;
+        width: 100%;
+        background: radial-gradient(circle at top left, #32325d, #0d0d21);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: white;
+        overflow: hidden;
+      }
+
+      /* Header with Burger Button */
+      header {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 15px;
+        background: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(15px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-weight: 600;
+        z-index: 1000;
+      }
+
+      .burger-menu {
+        display: none;
+        cursor: pointer;
+        background: none;
+        border: none;
+        color: white;
+      }
+
+      main {
+        width: 100%;
+        height: calc(100% - 44px);
+        display: flex;
+        position: relative;
+      }
+
+      /* Sidebar - Desktop & Mobile */
+      .sidebar {
+        width: 240px;
+        height: calc(100% - 20px);
+        margin: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 20px 12px;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease;
+        z-index: 1001;
+      }
+
+      .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .bottom-group {
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        color: rgba(255, 255, 255, 0.6);
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: 0.2s;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .nav-item svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+      }
+
+      /* Gallery Area */
+      .content {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+        position: relative;
+      }
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+      }
+
+      .card {
+        aspect-ratio: 1 / 1;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        transition: transform 0.2s;
+      }
+
+      .card:hover {
+        transform: scale(1.02);
+      }
+      .card img,
+      .card video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .del-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(255, 59, 48, 0.9);
+        border: none;
+        color: white;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+      .card:hover .del-btn {
+        display: flex;
+      }
+
+      .empty-hint {
+        text-align: center;
+        margin-top: 100px;
+        color: rgba(255, 255, 255, 0.2);
+      }
+      .drag-over {
+        background: rgba(255, 255, 255, 0.05);
+        outline: 2px dashed #4a90e2;
+      }
+
+      /* Mobile Overlay */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+      }
+
+      /* --- MOBILE MEDIA QUERIES --- */
+      @media (max-width: 768px) {
+        .burger-menu {
+          display: block;
+        }
+        .sidebar {
+          position: absolute;
+          left: -270px;
+          margin: 0;
+          height: 100%;
+          border-radius: 0 16px 16px 0;
+          width: 260px;
+        }
+        .sidebar.open {
+          transform: translateX(270px);
+        }
+        .overlay.active {
+          display: block;
+        }
+        .photo-grid {
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+          padding: 10px;
+        }
+        .content {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <button class="burger-menu" onclick="toggleMenu()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div id="viewTitle">ALL MEDIA</div>
+      <div style="width: 24px"></div>
+    </header>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <main>
+      <div class="sidebar" id="sidebar">
+        <div class="nav-group">
+          <div class="nav-item active" onclick="setView('all', this)">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            All Media
+          </div>
+          <div class="nav-item" onclick="setView('recent', this)">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            Recents
+          </div>
+          <div class="nav-item" onclick="setView('image', this)">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            Photos
+          </div>
+          <div class="nav-item" onclick="setView('video', this)">
+            <svg viewBox="0 0 24 24">
+              <polygon points="23 7 16 12 23 17 23 7" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            Videos
+          </div>
+        </div>
+
+        <div class="bottom-group">
+          <div class="nav-item" onclick="setView('trash', this)">
+            <svg viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6" />
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              />
+            </svg>
+            Trash
+          </div>
+        </div>
+      </div>
+
+      <div class="content" id="dropZone">
+        <div id="emptyHint" class="empty-hint">Drag & Drop files here</div>
+        <div class="photo-grid" id="grid"></div>
+      </div>
+    </main>
+
+    <script>
+      let media = JSON.parse(localStorage.getItem("abdu_media") || "[]");
+      let currentView = "all";
+
+      const grid = document.getElementById("grid");
+      const viewTitle = document.getElementById("viewTitle");
+      const dropZone = document.getElementById("dropZone");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+
+      function toggleMenu() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("active");
+      }
+
+      function render() {
+        grid.innerHTML = "";
+        let filtered = [];
+
+        if (currentView === "trash") {
+          filtered = media.filter((m) => m.deleted);
+        } else {
+          let activeMedia = media.filter((m) => !m.deleted);
+          if (currentView === "recent") {
+            filtered = [...activeMedia]
+              .sort((a, b) => b.date - a.date)
+              .slice(0, 8);
+          } else if (currentView === "all") {
+            filtered = activeMedia;
+          } else {
+            filtered = activeMedia.filter((m) => m.type.includes(currentView));
+          }
+        }
+
+        filtered.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "card";
+          const element = item.type.includes("video")
+            ? `<video src="${item.src}" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>`
+            : `<img src="${item.src}">`;
+
+          div.innerHTML = `${element} <button class="del-btn" onclick="toggleDelete('${item.id}')">×</button>`;
+          grid.appendChild(div);
+        });
+
+        document.getElementById("emptyHint").style.display = filtered.length
+          ? "none"
+          : "block";
+      }
+
+      function setView(view, el) {
+        currentView = view;
+        viewTitle.innerText = view.toUpperCase();
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((item) => item.classList.remove("active"));
+        el.classList.add("active");
+        if (window.innerWidth <= 768) toggleMenu(); // Close menu on select
+        render();
+      }
+
+      function toggleDelete(id) {
+        const index = media.findIndex((m) => m.id === id);
+        if (currentView === "trash") {
+          if (confirm("Permanently delete?")) media.splice(index, 1);
+        } else {
+          media[index].deleted = true;
+        }
+        saveAndRender();
+      }
+
+      function saveAndRender() {
+        localStorage.setItem("abdu_media", JSON.stringify(media));
+        render();
+      }
+
+      // Drop logic
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("drag-over");
+      });
+      dropZone.addEventListener("dragleave", () =>
+        dropZone.classList.remove("drag-over"),
+      );
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+        Array.from(e.dataTransfer.files).forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            media.push({
+              id: "id-" + Date.now() + Math.random(),
+              src: ev.target.result,
+              type: file.type,
+              deleted: false,
+              date: Date.now(),
+            });
+            saveAndRender();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      window.onload = render;
+
+      
+    </script>
+  </body>
+</html>
