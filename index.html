@@ -1,395 +1,206 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AbduGallery</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
 
-      body {
-        height: 100vh;
-        width: 100%;
-        background: radial-gradient(circle at top left, #32325d, #0d0d21);
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        color: white;
-        overflow: hidden;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <title>AbduGallery</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
 
-      /* Header with Burger Button */
-      header {
-        height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 15px;
-        background: rgba(0, 0, 0, 0.2);
-        backdrop-filter: blur(15px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        font-weight: 600;
-        z-index: 1000;
-      }
+<body>
+  <div id="dragOverlay" aria-hidden="true">
+    <div class="drag-message">Drop media to add</div>
+  </div>
 
-      .burger-menu {
-        display: none;
-        cursor: pointer;
-        background: none;
-        border: none;
-        color: white;
-      }
+  <div id="loadingOverlay" aria-live="polite" aria-busy="true">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loadingText">Loading…</div>
+    </div>
+  </div>
 
-      main {
-        width: 100%;
-        height: calc(100% - 44px);
-        display: flex;
-        position: relative;
-      }
+  <div id="systemDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog-box">
+      <div class="dialog-content">
+        <div class="dialog-title" id="dialogTitle">Title</div>
+        <div class="dialog-message" id="dialogMessage">Message</div>
+        <input class="dialog-input" id="dialogInput" type="text" autocomplete="off" hidden />
+      </div>
+      <div class="dialog-buttons">
+        <button class="dialog-btn" id="btnCancel" type="button">Cancel</button>
+        <button class="dialog-btn" id="btnConfirm" type="button">OK</button>
+      </div>
+    </div>
+  </div>
 
-      /* Sidebar - Desktop & Mobile */
-      .sidebar {
-        width: 240px;
-        height: calc(100% - 20px);
-        margin: 10px;
-        background: rgba(255, 255, 255, 0.04);
-        backdrop-filter: blur(30px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 16px;
-        padding: 20px 12px;
-        display: flex;
-        flex-direction: column;
-        transition: transform 0.3s ease;
-        z-index: 1001;
-      }
+  <header class="app-header">
+    <button class="burger-menu" id="burgerMenu" type="button" aria-label="Open sidebar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
 
-      .nav-group {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .bottom-group {
-        margin-top: auto;
-        padding-top: 15px;
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
-      }
+    <div class="header-title-group">
+      <div id="viewTitle">All Media</div>
+      <div id="importAlbumLabel">Importing to: Library</div>
+    </div>
 
-      .nav-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 14px;
-        color: rgba(255, 255, 255, 0.6);
-        border-radius: 10px;
-        cursor: pointer;
-        font-size: 13px;
-        transition: 0.2s;
-      }
+    <label class="search-box" aria-label="Search media">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input id="searchInput" type="search" placeholder="Search name or type" autocomplete="off" />
+    </label>
+  </header>
 
-      .nav-item:hover,
-      .nav-item.active {
-        background: rgba(255, 255, 255, 0.1);
-        color: #fff;
-      }
-      .nav-item svg {
-        width: 18px;
-        height: 18px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-      }
+  <div class="overlay" id="overlay"></div>
 
-      /* Gallery Area */
-      .content {
-        flex: 1;
-        padding: 30px;
-        overflow-y: auto;
-        position: relative;
-      }
-      .photo-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 15px;
-      }
+  <div id="modal" aria-hidden="true">
+    <div class="modal-toolbar">
+      <button class="icon-btn" id="modalCloseBtn" type="button" aria-label="Close"></button>
+      <div class="modal-title" id="modalTitle">Media</div>
+      <div class="modal-actions">
+        <button class="icon-btn" id="favoriteBtn" type="button" title="Favorite"></button>
+        <button class="icon-btn" id="downloadBtn" type="button" title="Download"></button>
+        <button class="icon-btn restore" id="restoreBtn" type="button" title="Restore" hidden></button>
+        <button class="icon-btn danger" id="deleteBtn" type="button" title="Delete"></button>
+      </div>
+    </div>
+    <button class="modal-nav previous" id="previousBtn" type="button" aria-label="Previous media"></button>
+    <button class="modal-nav next" id="nextBtn" type="button" aria-label="Next media"></button>
+    <div class="modal-content-wrapper" id="mediaContainer"></div>
+  </div>
 
-      .card {
-        aspect-ratio: 1 / 1;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        position: relative;
-        transition: transform 0.2s;
-      }
-
-      .card:hover {
-        transform: scale(1.02);
-      }
-      .card img,
-      .card video {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .del-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        background: rgba(255, 59, 48, 0.9);
-        border: none;
-        color: white;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        cursor: pointer;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-      }
-      .card:hover .del-btn {
-        display: flex;
-      }
-
-      .empty-hint {
-        text-align: center;
-        margin-top: 100px;
-        color: rgba(255, 255, 255, 0.2);
-      }
-      .drag-over {
-        background: rgba(255, 255, 255, 0.05);
-        outline: 2px dashed #4a90e2;
-      }
-
-      /* Mobile Overlay */
-      .overlay {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(4px);
-        z-index: 1000;
-      }
-
-      /* --- MOBILE MEDIA QUERIES --- */
-      @media (max-width: 768px) {
-        .burger-menu {
-          display: block;
-        }
-        .sidebar {
-          position: absolute;
-          left: -270px;
-          margin: 0;
-          height: 100%;
-          border-radius: 0 16px 16px 0;
-          width: 260px;
-        }
-        .sidebar.open {
-          transform: translateX(270px);
-        }
-        .overlay.active {
-          display: block;
-        }
-        .photo-grid {
-          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-          padding: 10px;
-        }
-        .content {
-          padding: 15px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <button class="burger-menu" onclick="toggleMenu()">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-      <div id="viewTitle">ALL MEDIA</div>
-      <div style="width: 24px"></div>
-    </header>
-
-    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-
-    <main>
-      <div class="sidebar" id="sidebar">
-        <div class="nav-group">
-          <div class="nav-item active" onclick="setView('all', this)">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            All Media
-          </div>
-          <div class="nav-item" onclick="setView('recent', this)">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            Recents
-          </div>
-          <div class="nav-item" onclick="setView('image', this)">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
-              />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-            Photos
-          </div>
-          <div class="nav-item" onclick="setView('video', this)">
-            <svg viewBox="0 0 24 24">
-              <polygon points="23 7 16 12 23 17 23 7" />
-              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-            </svg>
-            Videos
-          </div>
-        </div>
-
-        <div class="bottom-group">
-          <div class="nav-item" onclick="setView('trash', this)">
-            <svg viewBox="0 0 24 24">
-              <polyline points="3 6 5 6 21 6" />
-              <path
-                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-              />
-            </svg>
-            Trash
-          </div>
-        </div>
+  <main>
+    <aside class="sidebar" id="sidebar" aria-label="Photos navigation">
+      <div class="nav-section">
+        <div class="nav-label">Library</div>
+        <button class="nav-item active" data-view="all" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+          <span>All Media</span>
+        </button>
+        <button class="nav-item" data-view="recent" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6v6l4 2"></path>
+          </svg>
+          <span>Recents</span>
+        </button>
+        <button class="nav-item" data-view="favorite" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path
+              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z">
+            </path>
+          </svg>
+          <span>Favorites</span>
+        </button>
       </div>
 
-      <div class="content" id="dropZone">
-        <div id="emptyHint" class="empty-hint">Drag & Drop files here</div>
+      <div class="nav-section">
+        <div class="nav-label">Media Types</div>
+        <button class="nav-item" data-view="image" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <path d="M3 13l5-5 10 10"></path>
+          </svg>
+          <span>Images</span>
+        </button>
+        <button class="nav-item" data-view="video" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M23 7l-7 5 7 5V7z"></path>
+            <rect x="1" y="5" width="15" height="14" rx="2"></rect>
+          </svg>
+          <span>Videos</span>
+        </button>
+      </div>
+
+      <div class="nav-section albums-section">
+        <div class="nav-row">
+          <div class="nav-label">Albums</div>
+          <button class="mini-btn" id="addAlbumBtn" type="button" title="Create album">+</button>
+        </div>
+        <div id="albumNav"></div>
+      </div>
+
+      <div class="bottom-group">
+        <button class="nav-item accent" id="addMediaBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Media</span>
+        </button>
+        <button class="nav-item" id="selectModeBtn" type="button">Select</button>
+        <button class="nav-item" data-view="trash" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+          </svg>
+          <span>Trash</span>
+        </button>
+        <button class="nav-item" data-view="about" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>About App</span>
+        </button>
+      </div>
+    </aside>
+
+    <section class="content" aria-label="Media content">
+      <input id="fileInput" type="file" hidden multiple accept="image/*,video/*" />
+
+      <div class="bulk-bar" id="bulkBar">
+        <span id="selectedCount">0 selected</span>
+        <button id="bulkFavoriteBtn" type="button">Favorite</button>
+        <button id="bulkMoveBtn" type="button">Move to Album</button>
+        <button id="bulkDeleteBtn" type="button" class="danger-text">Move to Trash</button>
+        <button id="clearSelectionBtn" type="button">Clear</button>
+      </div>
+
+      <div id="galleryView">
+        <div id="emptyHint" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+          <strong>No Media Found</strong>
+          <span>Drag photos or videos here, or choose Add Media.</span>
+        </div>
         <div class="photo-grid" id="grid"></div>
       </div>
-    </main>
 
-    <script>
-      let media = JSON.parse(localStorage.getItem("abdu_media") || "[]");
-      let currentView = "all";
+      <div id="aboutView" hidden>
+        <div class="app-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </div>
+        <h2>AbduGallery</h2>
+        <p class="version">Version 2.0 Build</p>
+        <p>
+          AbduGallery — a modern, macOS-inspired media gallery built with HTML, CSS, and JavaScript. Designed for smooth
+          performance, elegant UI, and seamless media management. Created by Abdughafur. </p>
+      </div>
+    </section>
+  </main>
 
-      const grid = document.getElementById("grid");
-      const viewTitle = document.getElementById("viewTitle");
-      const dropZone = document.getElementById("dropZone");
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("overlay");
+  <script type="module" src="assets/js/gallery.js"></script>
+</body>
 
-      function toggleMenu() {
-        sidebar.classList.toggle("open");
-        overlay.classList.toggle("active");
-      }
-
-      function render() {
-        grid.innerHTML = "";
-        let filtered = [];
-
-        if (currentView === "trash") {
-          filtered = media.filter((m) => m.deleted);
-        } else {
-          let activeMedia = media.filter((m) => !m.deleted);
-          if (currentView === "recent") {
-            filtered = [...activeMedia]
-              .sort((a, b) => b.date - a.date)
-              .slice(0, 8);
-          } else if (currentView === "all") {
-            filtered = activeMedia;
-          } else {
-            filtered = activeMedia.filter((m) => m.type.includes(currentView));
-          }
-        }
-
-        filtered.forEach((item) => {
-          const div = document.createElement("div");
-          div.className = "card";
-          const element = item.type.includes("video")
-            ? `<video src="${item.src}" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>`
-            : `<img src="${item.src}">`;
-
-          div.innerHTML = `${element} <button class="del-btn" onclick="toggleDelete('${item.id}')">×</button>`;
-          grid.appendChild(div);
-        });
-
-        document.getElementById("emptyHint").style.display = filtered.length
-          ? "none"
-          : "block";
-      }
-
-      function setView(view, el) {
-        currentView = view;
-        viewTitle.innerText = view.toUpperCase();
-        document
-          .querySelectorAll(".nav-item")
-          .forEach((item) => item.classList.remove("active"));
-        el.classList.add("active");
-        if (window.innerWidth <= 768) toggleMenu(); // Close menu on select
-        render();
-      }
-
-      function toggleDelete(id) {
-        const index = media.findIndex((m) => m.id === id);
-        if (currentView === "trash") {
-          if (confirm("Permanently delete?")) media.splice(index, 1);
-        } else {
-          media[index].deleted = true;
-        }
-        saveAndRender();
-      }
-
-      function saveAndRender() {
-        localStorage.setItem("abdu_media", JSON.stringify(media));
-        render();
-      }
-
-      // Drop logic
-      dropZone.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        dropZone.classList.add("drag-over");
-      });
-      dropZone.addEventListener("dragleave", () =>
-        dropZone.classList.remove("drag-over"),
-      );
-      dropZone.addEventListener("drop", (e) => {
-        e.preventDefault();
-        dropZone.classList.remove("drag-over");
-        Array.from(e.dataTransfer.files).forEach((file) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            media.push({
-              id: "id-" + Date.now() + Math.random(),
-              src: ev.target.result,
-              type: file.type,
-              deleted: false,
-              date: Date.now(),
-            });
-            saveAndRender();
-          };
-          reader.readAsDataURL(file);
-        });
-      });
-
-      window.onload = render;
-
-      
-    </script>
-  </body>
 </html>
+
+<!-- Created by Abdughafur by ❤-->
