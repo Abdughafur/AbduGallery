@@ -23,6 +23,60 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Consistent, low-contrast scrollbars for the app's scrollable surfaces. */
+.sidebar,
+.albums-section,
+.tags-list,
+.content,
+.settings-content,
+.modal-content-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(112, 112, 120, 0.38) transparent;
+}
+
+.sidebar::-webkit-scrollbar,
+.albums-section::-webkit-scrollbar,
+.tags-list::-webkit-scrollbar,
+.content::-webkit-scrollbar,
+.settings-content::-webkit-scrollbar,
+.modal-content-wrapper::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.sidebar::-webkit-scrollbar-track,
+.albums-section::-webkit-scrollbar-track,
+.tags-list::-webkit-scrollbar-track,
+.content::-webkit-scrollbar-track,
+.settings-content::-webkit-scrollbar-track,
+.modal-content-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.albums-section::-webkit-scrollbar-thumb,
+.tags-list::-webkit-scrollbar-thumb,
+.content::-webkit-scrollbar-thumb,
+.settings-content::-webkit-scrollbar-thumb,
+.modal-content-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(112, 112, 120, 0.34);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover,
+.albums-section::-webkit-scrollbar-thumb:hover,
+.tags-list::-webkit-scrollbar-thumb:hover,
+.content::-webkit-scrollbar-thumb:hover,
+.settings-content::-webkit-scrollbar-thumb:hover,
+.modal-content-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(112, 112, 120, 0.56);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+
 html,
 body {
   width: 100%;
@@ -178,6 +232,9 @@ main {
   border-right: 1px solid var(--mac-border);
   transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index: 998;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .nav-section {
@@ -200,6 +257,53 @@ main {
   padding: 0 14px 6px;
   text-transform: uppercase;
 }
+
+.tags-section {
+  min-height: 0;
+  flex: 0 1 auto;
+}
+
+.tags-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.tags-empty {
+  padding: 5px 14px 8px;
+  color: var(--mac-text-dim);
+  font-size: 12px;
+}
+
+.tag-nav-item {
+  min-width: 0;
+}
+
+.tag-nav-icon {
+  width: 18px;
+  flex: 0 0 18px;
+  color: var(--mac-accent);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1;
+  text-align: center;
+}
+
+.tag-nav-item.active .tag-nav-icon {
+  color: inherit;
+}
+
+.tag-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 
 .mini-btn {
   width: 24px;
