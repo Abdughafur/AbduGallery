@@ -24,6 +24,7 @@ const state = {
   renderUrls: new Map(),
   observer: null,
   generatedAlbums: new Set([DEFAULT_ALBUM]),
+  newestFirst: true,
 };
 
 const els = {
@@ -32,6 +33,10 @@ const els = {
   sidebar: document.getElementById("sidebar"),
   overlay: document.getElementById("overlay"),
   viewTitle: document.getElementById("viewTitle"),
+  sectionHeading: document.getElementById("sectionHeading"),
+  itemCount: document.getElementById("itemCount"),
+  gridSize: document.getElementById("gridSize"),
+  sortToggle: document.getElementById("sortToggle"),
   fileInput: document.getElementById("fileInput"),
   grid: document.getElementById("grid"),
   emptyHint: document.getElementById("emptyHint"),
@@ -246,6 +251,10 @@ function filterItems() {
     });
   }
 
+  result.sort((a, b) =>
+    state.newestFirst ? b.date - a.date : a.date - b.date,
+  );
+
   return result;
 }
 
@@ -276,9 +285,21 @@ function renderAlbums() {
     btn.className = "nav-item";
     btn.type = "button";
     btn.dataset.album = album;
-    btn.innerHTML = `${svg("folder")}<span>${album}</span><span class="nav-count">${
-      state.media.filter((item) => !item.deleted && item.album === album).length
-    }</span>`;
+
+    const icon = document.createElement("span");
+    icon.className = "nav-icon";
+    icon.innerHTML = svg("folder");
+
+    const label = document.createElement("span");
+    label.textContent = album;
+
+    const count = document.createElement("span");
+    count.className = "nav-count";
+    count.textContent = String(
+      state.media.filter((item) => !item.deleted && item.album === album).length,
+    );
+
+    btn.append(icon, label, count);
     btn.addEventListener("click", () => setAlbum(album));
     els.albumNav.appendChild(btn);
   });
@@ -389,9 +410,14 @@ function createCard(item, index) {
 
   const meta = document.createElement("div");
   meta.className = "card-meta";
-  meta.innerHTML = `<strong title="${item.name || "Untitled"}">${item.name || "Untitled"}</strong><span>${
-    item.album || DEFAULT_ALBUM
-  }</span>`;
+  const metaTitle = document.createElement("strong");
+  metaTitle.textContent = item.name || "Untitled";
+  metaTitle.title = item.name || "Untitled";
+
+  const metaAlbum = document.createElement("span");
+  metaAlbum.textContent = item.album || DEFAULT_ALBUM;
+
+  meta.append(metaTitle, metaAlbum);
 
   card.append(mediaShell, select, favorite, badge, meta);
 
@@ -438,6 +464,11 @@ function render() {
   updateActiveNavigation();
 
   els.viewTitle.textContent = titleForView();
+  els.sectionHeading.textContent = titleForView();
+  const visibleCount = filterItems().length;
+  els.itemCount.textContent = `${visibleCount} ${visibleCount === 1 ? "item" : "items"}`;
+  els.sortToggle.textContent = state.newestFirst ? "Newest first" : "Oldest first";
+  els.grid.style.setProperty("--tile-size", `${els.gridSize.value}px`);
 
   if (state.currentView === "about") {
     els.galleryView.hidden = true;
@@ -691,6 +722,15 @@ function bindEvents() {
 
   els.searchInput.addEventListener("input", (event) => {
     state.searchQuery = event.target.value;
+    render();
+  });
+
+  els.gridSize.addEventListener("input", () => {
+    els.grid.style.setProperty("--tile-size", `${els.gridSize.value}px`);
+  });
+
+  els.sortToggle.addEventListener("click", () => {
+    state.newestFirst = !state.newestFirst;
     render();
   });
 
