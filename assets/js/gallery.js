@@ -797,6 +797,7 @@ function bindEvents() {
       } else if (action === "search") {
         const isOpen = document.body.classList.toggle("search-active");
         button.setAttribute("aria-pressed", String(isOpen));
+        button.classList.toggle("active", isOpen);
         if (isOpen) els.searchInput.focus();
         else els.searchInput.blur();
       }
