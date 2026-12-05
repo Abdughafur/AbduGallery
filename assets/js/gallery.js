@@ -18,6 +18,7 @@ const state = {
   visibleItems: [],
   currentView: "all",
   currentAlbum: ALL_ALBUMS,
+  currentTag: null,
   searchQuery: "",
   selectedIds: new Set(),
   selectionMode: false,
@@ -54,11 +55,13 @@ const els = {
   galleryView: document.getElementById("galleryView"),
   searchInput: document.getElementById("searchInput"),
   albumNav: document.getElementById("albumNav"),
+  tagNav: document.getElementById("tagNav"),
   addAlbumBtn: document.getElementById("addAlbumBtn"),
   importAlbumLabel: document.getElementById("importAlbumLabel"),
   bulkBar: document.getElementById("bulkBar"),
   selectedCount: document.getElementById("selectedCount"),
   bulkDeleteBtn: document.getElementById("bulkDeleteBtn"),
+  bulkDownloadBtn: document.getElementById("bulkDownloadBtn"),
   bulkFavoriteBtn: document.getElementById("bulkFavoriteBtn"),
   bulkMoveBtn: document.getElementById("bulkMoveBtn"),
   clearSelectionBtn: document.getElementById("clearSelectionBtn"),
@@ -104,6 +107,7 @@ function isVideo(item) {
 function titleForView() {
   if (state.currentView === "about") return "About App";
   if (state.currentView === "album") return state.currentAlbum;
+  if (state.currentView === "tag") return `Tag: ${state.currentTag || ""}`;
   const labels = {
     all: "All Media",
     recent: "Recents",
@@ -250,6 +254,12 @@ function filterItems() {
     ) {
       result = result.filter((item) => item.album === state.currentAlbum);
     }
+    else if (state.currentView === "tag" && state.currentTag) {
+      const activeTag = state.currentTag.toLowerCase();
+      result = result.filter((item) =>
+        (item.tags || []).some((tag) => String(tag).toLowerCase() === activeTag),
+      );
+    }
   }
 
   const query = state.searchQuery.trim().toLowerCase();
@@ -278,6 +288,14 @@ function updateActiveNavigation() {
       `[data-album="${CSS.escape(state.currentAlbum)}"]`,
     );
     albumBtn?.classList.add("active");
+    return;
+  }
+
+  if (state.currentView === "tag" && state.currentTag) {
+    const tagBtn = [...els.tagNav.querySelectorAll("[data-tag]")].find(
+      (button) => button.dataset.tag === state.currentTag,
+    );
+    tagBtn?.classList.add("active");
     return;
   }
 
@@ -312,6 +330,55 @@ function renderAlbums() {
     btn.append(icon, label, count);
     btn.addEventListener("click", () => setAlbum(album));
     els.albumNav.appendChild(btn);
+  });
+}
+
+function renderTags() {
+  const tagCounts = new Map();
+  state.media.forEach((item) => {
+    if (item.deleted) return;
+    (item.tags || []).forEach((rawTag) => {
+      const tag = String(rawTag).trim();
+      if (!tag) return;
+      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    });
+  });
+
+  els.tagNav.innerHTML = "";
+  const tags = [...tagCounts.entries()].sort(([a], [b]) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" }),
+  );
+
+  if (!tags.length) {
+    const empty = document.createElement("p");
+    empty.className = "tags-empty";
+    empty.textContent = "No tags yet";
+    els.tagNav.appendChild(empty);
+    return;
+  }
+
+  tags.forEach(([tag, count]) => {
+    const button = document.createElement("button");
+    button.className = "nav-item tag-nav-item";
+    button.type = "button";
+    button.dataset.tag = tag;
+
+    const icon = document.createElement("span");
+    icon.className = "tag-nav-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "#";
+
+    const label = document.createElement("span");
+    label.className = "tag-nav-label";
+    label.textContent = tag;
+
+    const total = document.createElement("span");
+    total.className = "nav-count";
+    total.textContent = String(count);
+
+    button.append(icon, label, total);
+    button.addEventListener("click", () => setTag(tag));
+    els.tagNav.appendChild(button);
   });
 }
 
@@ -456,6 +523,7 @@ function createCard(item, index) {
       restore: restoreItem,
       deleteItem: deleteItemFromModal,
       updateTags,
+      hasTrashItems: state.media.some((mediaItem) => mediaItem.deleted),
     });
   };
 
@@ -506,6 +574,7 @@ function render() {
   createObserver();
   updateImportLabel();
   renderAlbums();
+  renderTags();
   updateActiveNavigation();
   document.body.classList.toggle("selection-mode", state.selectionMode);
 
@@ -709,7 +778,18 @@ async function handleFiles(fileList) {
 
 function setView(view) {
   state.currentView = view;
+  state.currentTag = null;
   if (view !== "album") state.currentAlbum = ALL_ALBUMS;
+  state.selectedIds.clear();
+  state.selectionMode = false;
+  closeMobileMenu();
+  render();
+}
+
+function setTag(tag) {
+  state.currentView = "tag";
+  state.currentTag = tag;
+  state.currentAlbum = ALL_ALBUMS;
   state.selectedIds.clear();
   state.selectionMode = false;
   closeMobileMenu();
@@ -719,6 +799,7 @@ function setView(view) {
 function setAlbum(album) {
   state.currentView = "album";
   state.currentAlbum = album;
+  state.currentTag = null;
   state.generatedAlbums.add(album);
   state.selectedIds.clear();
   state.selectionMode = false;
@@ -767,6 +848,37 @@ async function bulkDelete() {
   } catch (error) {
     await handleError(error, "The selected items could not be deleted.");
   }
+}
+
+async function bulkDownload() {
+  const selectedItems = state.media.filter((item) => state.selectedIds.has(item.id));
+  if (selectedItems.length === 0) return;
+
+  let downloaded = 0;
+  selectedItems.forEach((item) => {
+    if (!item.file) return;
+    const url = URL.createObjectURL(item.file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = item.name || `media-${item.date || Date.now()}`;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    downloaded += 1;
+  });
+
+  if (downloaded === 0) {
+    await showDialog({
+      title: "Download Unavailable",
+      message: "The selected media files could not be downloaded.",
+      confirmText: "OK",
+    });
+    return;
+  }
+
+  clearSelection();
 }
 
 async function bulkFavorite() {
@@ -980,34 +1092,66 @@ function bindEvents() {
   });
 
   els.bulkDeleteBtn.addEventListener("click", bulkDelete);
+  els.bulkDownloadBtn.addEventListener("click", bulkDownload);
   els.bulkFavoriteBtn.addEventListener("click", bulkFavorite);
   els.bulkMoveBtn.addEventListener("click", bulkMoveToAlbum);
   els.clearSelectionBtn.addEventListener("click", clearSelection);
 
   let dragCounter = 0;
+  let externalFileDrag = false;
+
+  const hasExternalFiles = (dataTransfer) => {
+    if (!dataTransfer) return false;
+    // Internal gallery drags carry our custom MIME marker. File drags from
+    // the desktop/browser have Files in their transfer types instead.
+    return (
+      !Array.from(dataTransfer.types || []).includes("application/x-abdugallery-media") &&
+      Array.from(dataTransfer.types || []).includes("Files")
+    );
+  };
+
+  window.addEventListener("dragstart", (event) => {
+    const card = event.target.closest?.(".card[data-id]");
+    if (!card || !event.dataTransfer) return;
+
+    event.dataTransfer.setData("application/x-abdugallery-media", card.dataset.id);
+    event.dataTransfer.effectAllowed = "none";
+  });
+
   window.addEventListener("dragenter", (event) => {
+    if (!hasExternalFiles(event.dataTransfer)) return;
     event.preventDefault();
+    externalFileDrag = true;
     dragCounter += 1;
     els.dragOverlay.classList.add("active");
   });
 
   window.addEventListener("dragleave", (event) => {
+    if (!externalFileDrag) return;
     event.preventDefault();
     dragCounter -= 1;
     if (dragCounter <= 0) {
       dragCounter = 0;
+      externalFileDrag = false;
       els.dragOverlay.classList.remove("active");
     }
   });
 
-  window.addEventListener("dragover", (event) => event.preventDefault());
+  window.addEventListener("dragover", (event) => {
+    if (!hasExternalFiles(event.dataTransfer)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  });
 
   window.addEventListener("drop", (event) => {
-    event.preventDefault();
+    const dataTransfer = event.dataTransfer;
     dragCounter = 0;
+    externalFileDrag = false;
     els.dragOverlay.classList.remove("active");
-    if (event.dataTransfer.files.length > 0)
-      handleFiles(event.dataTransfer.files);
+
+    if (!hasExternalFiles(dataTransfer)) return;
+    event.preventDefault();
+    if (dataTransfer.files?.length > 0) handleFiles(dataTransfer.files);
   });
 
   window.addEventListener("keydown", (event) => {
