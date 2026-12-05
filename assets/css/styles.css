@@ -1741,3 +1741,414 @@ body {
     gap: 3px;
   }
 }
+
+
+/* AbduGallery 2.1 — iPhone-first Photos-inspired layout */
+.mobile-header-actions,
+.mobile-tab-bar {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  body {
+    min-height: 100%;
+    overflow: hidden;
+    background: var(--mac-bg);
+  }
+
+  .app-header {
+    position: relative;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: 10px;
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 58px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--mac-border);
+    background: rgba(248, 248, 250, 0.82);
+    backdrop-filter: var(--glass);
+  }
+
+  .burger-menu,
+  .header-title-group {
+    display: none;
+  }
+
+  .mobile-header-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 40px;
+  }
+
+  .mobile-header-button {
+    min-height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 18px;
+    color: var(--mac-accent);
+    background: rgba(10, 132, 255, 0.09);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-header-button.add {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mobile-header-button svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .mobile-header-button:active,
+  .mobile-tab:active {
+    transform: scale(0.96);
+  }
+
+  .search-box {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+    height: 38px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(118, 118, 128, 0.11);
+    box-shadow: none;
+  }
+
+  body.search-active .app-header {
+    grid-template-rows: auto auto;
+  }
+
+  body.search-active .search-box {
+    display: flex;
+  }
+
+  main {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .content {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 18px 0 calc(96px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .library-toolbar {
+    min-height: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 16px 18px;
+  }
+
+  .library-eyebrow {
+    display: none;
+  }
+
+  .library-title-row {
+    gap: 9px;
+    align-items: baseline;
+  }
+
+  .library-title-row h1 {
+    font-size: clamp(29px, 8vw, 34px);
+    line-height: 1.08;
+    letter-spacing: -1.05px;
+    font-weight: 720;
+  }
+
+  .item-count {
+    font-size: 12px;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .density-control {
+    display: none;
+  }
+
+  .toolbar-button {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-size: 12px;
+  }
+
+  .photo-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .photo-day-section {
+    gap: 9px;
+  }
+
+  .photo-day-heading {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .photo-day-heading h2 {
+    font-size: 17px;
+    font-weight: 680;
+    letter-spacing: -0.3px;
+  }
+
+  .photo-day-heading span {
+    font-size: 11px;
+  }
+
+  .photo-day-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .card {
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    border-radius: 2px;
+    background: rgba(118, 118, 128, 0.08);
+    touch-action: manipulation;
+  }
+
+  .card img,
+  .card video {
+    object-fit: cover;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: none;
+    outline: none;
+  }
+
+  .card-meta,
+  .type-badge,
+  .card-favorite,
+  .select-dot {
+    display: none;
+  }
+
+  body.selection-mode .select-dot,
+  .card.selected .select-dot {
+    display: grid;
+    opacity: 1;
+    transform: none;
+    top: 7px;
+    left: 7px;
+    width: 26px;
+    height: 26px;
+    background: rgba(28, 28, 30, 0.52);
+  }
+
+  .card.selected .select-dot {
+    background: var(--mac-accent);
+  }
+
+  .bulk-bar {
+    top: 5px;
+    gap: 7px;
+    margin: 0 12px 14px;
+    padding: 9px;
+    border-radius: 14px;
+    flex-wrap: wrap;
+  }
+
+  .bulk-bar span {
+    width: 100%;
+  }
+
+  .empty-state {
+    min-height: 48vh;
+    padding: 0 24px;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 1110;
+    top: 0;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: calc(-1 * min(290px, 86vw));
+    width: min(290px, 86vw);
+    height: auto;
+    padding: 28px 13px 18px;
+    border: 1px solid var(--mac-border);
+    border-left: 0;
+    border-radius: 0 22px 22px 0;
+    background: rgba(248, 248, 250, 0.94);
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.14);
+    backdrop-filter: blur(30px) saturate(180%);
+    transform: translateX(0);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sidebar.open {
+    transform: translateX(min(290px, 86vw));
+  }
+
+  .overlay {
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(2px);
+  }
+
+  .overlay.active {
+    display: block;
+  }
+
+  .mobile-tab-bar {
+    position: fixed;
+    z-index: 1200;
+    left: 12px;
+    right: 12px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    min-height: 62px;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 23px;
+    background: rgba(248, 248, 250, 0.78);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.13);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+  }
+
+  .mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 17px;
+    color: var(--mac-text-dim);
+    background: transparent;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.16s, background 0.16s, transform 0.16s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-tab svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-tab.active {
+    color: var(--mac-accent);
+    background: rgba(10, 132, 255, 0.1);
+  }
+
+  .modal-toolbar {
+    min-height: 54px;
+    padding: 0 10px;
+  }
+
+  .modal-content-wrapper {
+    padding: 16px 10px calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-nav {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #aboutView {
+    padding: 12px 18px 36px;
+  }
+
+  body.collections-open .mobile-tab[data-mobile-action="collections"] {
+    color: var(--mac-accent);
+    background: rgba(10, 132, 255, 0.1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .app-header {
+      background: rgba(28, 28, 30, 0.86);
+    }
+
+    .mobile-header-button {
+      color: #64aaff;
+      background: rgba(10, 132, 255, 0.17);
+    }
+
+    .search-box {
+      background: rgba(118, 118, 128, 0.2);
+    }
+
+    .sidebar {
+      background: rgba(34, 34, 36, 0.96);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .mobile-tab-bar {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(38, 38, 40, 0.8);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .mobile-tab.active,
+    body.collections-open .mobile-tab[data-mobile-action="collections"] {
+      background: rgba(10, 132, 255, 0.2);
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .mobile-header-actions {
+    gap: 6px;
+  }
+
+  .mobile-header-button {
+    padding: 0 10px;
+  }
+
+  .library-toolbar {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .photo-day-grid {
+    gap: 1px;
+  }
+}

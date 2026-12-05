@@ -482,6 +482,23 @@ function render() {
   updateImportLabel();
   renderAlbums();
   updateActiveNavigation();
+  document.body.classList.toggle("selection-mode", state.selectionMode);
+
+  document.querySelectorAll(".mobile-tab").forEach((tab) => {
+    const action = tab.dataset.mobileAction;
+    const active =
+      (action === "library" && state.currentView !== "album" && state.currentView !== "about") ||
+      (action === "collections" && (state.currentView === "album" || els.sidebar.classList.contains("open"))) ||
+      (action === "search" && document.body.classList.contains("search-active"));
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  });
+
+  const mobileSelectButton = document.getElementById("mobileSelectBtn");
+  if (mobileSelectButton) {
+    mobileSelectButton.textContent = state.selectionMode ? "Done" : "Select";
+    mobileSelectButton.setAttribute("aria-pressed", String(state.selectionMode));
+  }
 
   els.viewTitle.textContent = titleForView();
   els.sectionHeading.textContent = titleForView();
@@ -751,11 +768,13 @@ async function bulkMoveToAlbum() {
 function toggleMobileMenu() {
   els.sidebar.classList.toggle("open");
   els.overlay.classList.toggle("active");
+  document.body.classList.toggle("collections-open", els.sidebar.classList.contains("open"));
 }
 
 function closeMobileMenu() {
   els.sidebar.classList.remove("open");
   els.overlay.classList.remove("active");
+  document.body.classList.remove("collections-open");
 }
 
 function bindEvents() {
@@ -766,6 +785,31 @@ function bindEvents() {
   els.burgerMenu.addEventListener("click", toggleMobileMenu);
   els.overlay.addEventListener("click", closeMobileMenu);
   els.addAlbumBtn.addEventListener("click", addAlbum);
+
+  document.querySelectorAll("[data-mobile-action]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const action = button.dataset.mobileAction;
+      if (action === "library") {
+        setView("all");
+      } else if (action === "collections") {
+        toggleMobileMenu();
+        button.classList.toggle("active", els.sidebar.classList.contains("open"));
+      } else if (action === "search") {
+        const isOpen = document.body.classList.toggle("search-active");
+        button.setAttribute("aria-pressed", String(isOpen));
+        button.classList.toggle("active", isOpen);
+        if (isOpen) els.searchInput.focus();
+        else els.searchInput.blur();
+      }
+    });
+  });
+
+  document.getElementById("mobileAddMediaBtn").addEventListener("click", () => {
+    els.fileInput.click();
+  });
+  document.getElementById("mobileSelectBtn").addEventListener("click", () => {
+    els.selectModeBtn.click();
+  });
 
   document
     .getElementById("addMediaBtn")
