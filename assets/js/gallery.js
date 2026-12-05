@@ -1098,29 +1098,60 @@ function bindEvents() {
   els.clearSelectionBtn.addEventListener("click", clearSelection);
 
   let dragCounter = 0;
+  let externalFileDrag = false;
+
+  const hasExternalFiles = (dataTransfer) => {
+    if (!dataTransfer) return false;
+    // Internal gallery drags carry our custom MIME marker. File drags from
+    // the desktop/browser have Files in their transfer types instead.
+    return (
+      !Array.from(dataTransfer.types || []).includes("application/x-abdugallery-media") &&
+      Array.from(dataTransfer.types || []).includes("Files")
+    );
+  };
+
+  window.addEventListener("dragstart", (event) => {
+    const card = event.target.closest?.(".card[data-id]");
+    if (!card || !event.dataTransfer) return;
+
+    event.dataTransfer.setData("application/x-abdugallery-media", card.dataset.id);
+    event.dataTransfer.effectAllowed = "none";
+  });
+
   window.addEventListener("dragenter", (event) => {
+    if (!hasExternalFiles(event.dataTransfer)) return;
     event.preventDefault();
+    externalFileDrag = true;
     dragCounter += 1;
     els.dragOverlay.classList.add("active");
   });
 
   window.addEventListener("dragleave", (event) => {
+    if (!externalFileDrag) return;
     event.preventDefault();
     dragCounter -= 1;
     if (dragCounter <= 0) {
       dragCounter = 0;
+      externalFileDrag = false;
       els.dragOverlay.classList.remove("active");
     }
   });
 
-  window.addEventListener("dragover", (event) => event.preventDefault());
+  window.addEventListener("dragover", (event) => {
+    if (!hasExternalFiles(event.dataTransfer)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  });
 
   window.addEventListener("drop", (event) => {
-    event.preventDefault();
+    const dataTransfer = event.dataTransfer;
     dragCounter = 0;
+    externalFileDrag = false;
     els.dragOverlay.classList.remove("active");
-    if (event.dataTransfer.files.length > 0)
-      handleFiles(event.dataTransfer.files);
+
+    if (!hasExternalFiles(dataTransfer)) return;
+    event.preventDefault();
+    if (dataTransfer.files?.length > 0) handleFiles(dataTransfer.files);
   });
 
   window.addEventListener("keydown", (event) => {
