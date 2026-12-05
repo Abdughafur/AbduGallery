@@ -68,7 +68,7 @@ export function createModalController(options) {
       : "Add to Favorites";
     favoriteBtn.setAttribute("aria-label", favoriteBtn.title);
 
-    restoreBtn.hidden = !item.deleted;
+    restoreBtn.hidden = !(item.deleted && callbacks.hasTrashItems);
     deleteBtn.classList.toggle("danger", true);
     deleteBtn.title = item.deleted ? "Delete Permanently" : "Move to Trash";
     deleteBtn.setAttribute("aria-label", deleteBtn.title);
@@ -155,6 +155,7 @@ export function createModalController(options) {
     items = newItems;
     index = startIndex;
     callbacks = { ...callbacks, ...nextCallbacks };
+    restoreBtn.hidden = true;
     modal.classList.add("active");
     document.body.classList.add("modal-open");
     render();
@@ -165,6 +166,7 @@ export function createModalController(options) {
     revokeActiveUrl();
     container.innerHTML = "";
     tagsList.replaceChildren();
+    restoreBtn.hidden = true;
     modal.classList.remove("active");
     document.body.classList.remove("modal-open");
     items = [];
