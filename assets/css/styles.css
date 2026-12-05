@@ -1680,3 +1680,14 @@ body {
     transition: none;
   }
 }
+
+
+.library-toolbar[hidden] {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  #aboutView p:last-child {
+    color: rgba(245, 245, 247, 0.72);
+  }
+}
