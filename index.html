@@ -83,6 +83,15 @@
     <button class="modal-nav previous" id="previousBtn" type="button" aria-label="Previous media"></button>
     <button class="modal-nav next" id="nextBtn" type="button" aria-label="Next media"></button>
     <div class="modal-content-wrapper" id="mediaContainer"></div>
+    <section class="media-tags-panel" id="mediaTagsPanel" aria-label="Media tags">
+      <div class="media-tags-heading">Tags</div>
+      <div class="media-tags-list" id="mediaTagsList"></div>
+      <form class="media-tags-form" id="mediaTagsForm">
+        <input id="mediaTagInput" type="text" maxlength="24" autocomplete="off" placeholder="Add a tag…" aria-label="New tag" />
+        <button type="submit">Add</button>
+      </form>
+      <p class="media-tags-hint">Press Enter to add a tag. Up to 20 tags per item.</p>
+    </section>
   </div>
 
   <main>
