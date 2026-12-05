@@ -457,6 +457,25 @@ function updateBulkBar() {
     state.currentView === "trash" ? "Delete Permanently" : "Move to Trash";
 }
 
+function formatPhotoDay(date) {
+  const today = new Date();
+  const startOfDay = (value) =>
+    new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+  const difference = Math.round(
+    (startOfDay(today) - startOfDay(date)) / 86400000,
+  );
+
+  if (difference === 0) return "Today";
+  if (difference === 1) return "Yesterday";
+
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    ...(date.getFullYear() !== today.getFullYear() ? { year: "numeric" } : {}),
+  }).format(date);
+}
+
 function render() {
   revokeRenderUrls();
   createObserver();
@@ -487,7 +506,39 @@ function render() {
   state.visibleItems = items;
   els.grid.innerHTML = "";
 
-  items.forEach((item, index) => els.grid.appendChild(createCard(item, index)));
+  const dayGroups = new Map();
+  items.forEach((item, index) => {
+    const date = new Date(item.date);
+    const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    if (!dayGroups.has(dayKey)) dayGroups.set(dayKey, { date, entries: [] });
+    dayGroups.get(dayKey).entries.push({ item, index });
+  });
+
+  dayGroups.forEach(({ date, entries }) => {
+    const section = document.createElement("section");
+    section.className = "photo-day-section";
+
+    const heading = document.createElement("div");
+    heading.className = "photo-day-heading";
+
+    const title = document.createElement("h2");
+    title.textContent = formatPhotoDay(date);
+
+    const count = document.createElement("span");
+    count.textContent = `${entries.length} ${entries.length === 1 ? "item" : "items"}`;
+
+    heading.append(title, count);
+
+    const dayGrid = document.createElement("div");
+    dayGrid.className = "photo-day-grid";
+    entries.forEach(({ item, index }) => {
+      dayGrid.appendChild(createCard(item, index));
+    });
+
+    section.append(heading, dayGrid);
+    els.grid.appendChild(section);
+  });
+
   els.emptyHint.hidden = items.length > 0;
   updateBulkBar();
 }
