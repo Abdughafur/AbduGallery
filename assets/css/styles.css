@@ -1692,3 +1692,52 @@ body {
     color: rgba(245, 245, 247, 0.72);
   }
 }
+
+
+/* Day-based library timeline */
+.photo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.photo-day-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.photo-day-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 1px;
+}
+
+.photo-day-heading h2 {
+  color: var(--mac-text);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+}
+
+.photo-day-heading span {
+  color: var(--mac-text-dim);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-size, 184px), 1fr));
+  gap: 4px;
+}
+
+@media (max-width: 680px) {
+  .photo-day-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-size, 150px), 42vw), 1fr));
+    gap: 3px;
+  }
+}
