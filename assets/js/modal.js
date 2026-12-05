@@ -24,6 +24,10 @@ export function createModalController(options) {
   const restoreBtn = document.getElementById("restoreBtn");
   const previousBtn = document.getElementById("previousBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const tagsPanel = document.getElementById("mediaTagsPanel");
+  const tagsList = document.getElementById("mediaTagsList");
+  const tagsForm = document.getElementById("mediaTagsForm");
+  const tagInput = document.getElementById("mediaTagInput");
 
   let items = [];
   let index = -1;
@@ -84,6 +88,7 @@ export function createModalController(options) {
     activeUrl = URL.createObjectURL(item.file);
     title.textContent = item.name || "Untitled media";
     setActionState(item);
+    renderTags(item);
 
     if (item.type.startsWith("video/")) {
       player = createVideoPlayer({ src: activeUrl, fileName: item.name });
@@ -99,6 +104,53 @@ export function createModalController(options) {
     }
   }
 
+  function renderTags(item) {
+    tagsList.replaceChildren();
+    (Array.isArray(item.tags) ? item.tags : []).forEach((tag) => {
+      const chip = document.createElement("span");
+      chip.className = "media-tag-chip";
+      const label = document.createElement("span");
+      label.textContent = tag;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remove tag ${tag}`);
+      remove.addEventListener("click", () => changeTag(tag, false));
+      chip.append(label, remove);
+      tagsList.appendChild(chip);
+    });
+    tagsPanel.hidden = Boolean(item.deleted);
+    tagInput.value = "";
+    tagInput.disabled = Boolean(item.deleted);
+    tagsForm.querySelector("button").disabled = Boolean(item.deleted);
+  }
+
+  async function changeTag(tag, shouldAdd) {
+    const item = getCurrentItem();
+    if (!item || !callbacks.updateTags || item.deleted) return;
+    const current = Array.isArray(item.tags) ? [...item.tags] : [];
+    const normalized = tag.trim().replace(/\s+/g, " ").slice(0, 24).toLocaleLowerCase();
+    if (!normalized) return;
+    const next = shouldAdd
+      ? [...current.filter((entry) => entry !== normalized), normalized]
+      : current.filter((entry) => entry !== normalized);
+    if (next.length > 20) {
+      tagInput.setCustomValidity("You can add up to 20 tags per item.");
+      tagInput.reportValidity();
+      return;
+    }
+    tagInput.setCustomValidity("");
+    const updated = await callbacks.updateTags(item, next);
+    items[index] = updated;
+    renderTags(updated);
+  }
+
+  tagsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = tagInput.value;
+    if (value.trim()) changeTag(value, true);
+  });
+
   function open(newItems, startIndex, nextCallbacks = {}) {
     items = newItems;
     index = startIndex;
@@ -112,6 +164,7 @@ export function createModalController(options) {
     destroyPlayer();
     revokeActiveUrl();
     container.innerHTML = "";
+    tagsList.replaceChildren();
     modal.classList.remove("active");
     document.body.classList.remove("modal-open");
     items = [];
