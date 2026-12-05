@@ -18,6 +18,7 @@ const state = {
   visibleItems: [],
   currentView: "all",
   currentAlbum: ALL_ALBUMS,
+  currentTag: null,
   searchQuery: "",
   selectedIds: new Set(),
   selectionMode: false,
@@ -54,6 +55,7 @@ const els = {
   galleryView: document.getElementById("galleryView"),
   searchInput: document.getElementById("searchInput"),
   albumNav: document.getElementById("albumNav"),
+  tagNav: document.getElementById("tagNav"),
   addAlbumBtn: document.getElementById("addAlbumBtn"),
   importAlbumLabel: document.getElementById("importAlbumLabel"),
   bulkBar: document.getElementById("bulkBar"),
@@ -104,6 +106,7 @@ function isVideo(item) {
 function titleForView() {
   if (state.currentView === "about") return "About App";
   if (state.currentView === "album") return state.currentAlbum;
+  if (state.currentView === "tag") return `Tag: ${state.currentTag || ""}`;
   const labels = {
     all: "All Media",
     recent: "Recents",
@@ -250,6 +253,12 @@ function filterItems() {
     ) {
       result = result.filter((item) => item.album === state.currentAlbum);
     }
+    else if (state.currentView === "tag" && state.currentTag) {
+      const activeTag = state.currentTag.toLowerCase();
+      result = result.filter((item) =>
+        (item.tags || []).some((tag) => String(tag).toLowerCase() === activeTag),
+      );
+    }
   }
 
   const query = state.searchQuery.trim().toLowerCase();
@@ -278,6 +287,14 @@ function updateActiveNavigation() {
       `[data-album="${CSS.escape(state.currentAlbum)}"]`,
     );
     albumBtn?.classList.add("active");
+    return;
+  }
+
+  if (state.currentView === "tag" && state.currentTag) {
+    const tagBtn = [...els.tagNav.querySelectorAll("[data-tag]")].find(
+      (button) => button.dataset.tag === state.currentTag,
+    );
+    tagBtn?.classList.add("active");
     return;
   }
 
@@ -312,6 +329,55 @@ function renderAlbums() {
     btn.append(icon, label, count);
     btn.addEventListener("click", () => setAlbum(album));
     els.albumNav.appendChild(btn);
+  });
+}
+
+function renderTags() {
+  const tagCounts = new Map();
+  state.media.forEach((item) => {
+    if (item.deleted) return;
+    (item.tags || []).forEach((rawTag) => {
+      const tag = String(rawTag).trim();
+      if (!tag) return;
+      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    });
+  });
+
+  els.tagNav.innerHTML = "";
+  const tags = [...tagCounts.entries()].sort(([a], [b]) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" }),
+  );
+
+  if (!tags.length) {
+    const empty = document.createElement("p");
+    empty.className = "tags-empty";
+    empty.textContent = "No tags yet";
+    els.tagNav.appendChild(empty);
+    return;
+  }
+
+  tags.forEach(([tag, count]) => {
+    const button = document.createElement("button");
+    button.className = "nav-item tag-nav-item";
+    button.type = "button";
+    button.dataset.tag = tag;
+
+    const icon = document.createElement("span");
+    icon.className = "tag-nav-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "#";
+
+    const label = document.createElement("span");
+    label.className = "tag-nav-label";
+    label.textContent = tag;
+
+    const total = document.createElement("span");
+    total.className = "nav-count";
+    total.textContent = String(count);
+
+    button.append(icon, label, total);
+    button.addEventListener("click", () => setTag(tag));
+    els.tagNav.appendChild(button);
   });
 }
 
@@ -506,6 +572,7 @@ function render() {
   createObserver();
   updateImportLabel();
   renderAlbums();
+  renderTags();
   updateActiveNavigation();
   document.body.classList.toggle("selection-mode", state.selectionMode);
 
@@ -709,7 +776,18 @@ async function handleFiles(fileList) {
 
 function setView(view) {
   state.currentView = view;
+  state.currentTag = null;
   if (view !== "album") state.currentAlbum = ALL_ALBUMS;
+  state.selectedIds.clear();
+  state.selectionMode = false;
+  closeMobileMenu();
+  render();
+}
+
+function setTag(tag) {
+  state.currentView = "tag";
+  state.currentTag = tag;
+  state.currentAlbum = ALL_ALBUMS;
   state.selectedIds.clear();
   state.selectionMode = false;
   closeMobileMenu();
@@ -719,6 +797,7 @@ function setView(view) {
 function setAlbum(album) {
   state.currentView = "album";
   state.currentAlbum = album;
+  state.currentTag = null;
   state.generatedAlbums.add(album);
   state.selectedIds.clear();
   state.selectionMode = false;
