@@ -33,6 +33,7 @@ const els = {
   sidebar: document.getElementById("sidebar"),
   overlay: document.getElementById("overlay"),
   viewTitle: document.getElementById("viewTitle"),
+  libraryToolbar: document.getElementById("libraryToolbar"),
   sectionHeading: document.getElementById("sectionHeading"),
   itemCount: document.getElementById("itemCount"),
   gridSize: document.getElementById("gridSize"),
@@ -471,12 +472,14 @@ function render() {
   els.grid.style.setProperty("--tile-size", `${els.gridSize.value}px`);
 
   if (state.currentView === "about") {
+    els.libraryToolbar.hidden = true;
     els.galleryView.hidden = true;
     els.aboutView.hidden = false;
     updateBulkBar();
     return;
   }
 
+  els.libraryToolbar.hidden = false;
   els.galleryView.hidden = false;
   els.aboutView.hidden = true;
 
