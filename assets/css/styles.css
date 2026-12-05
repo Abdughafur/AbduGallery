@@ -2315,3 +2315,20 @@ html[data-theme="light"] .sidebar { background: rgba(248,248,250,.96); }
 @media (prefers-reduced-motion: reduce) {
   .settings-panel { animation: none !important; }
 }
+
+/* Media tagging — AbduGallery 2.1 */
+.media-tags-panel{position:absolute;z-index:4;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 40px));max-height:30vh;overflow:auto;padding:14px 16px 12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;color:#f5f5f7;background:rgba(35,35,38,.82);box-shadow:0 12px 40px rgba(0,0,0,.24);backdrop-filter:blur(24px) saturate(160%)}
+.media-tags-heading{margin-bottom:9px;color:rgba(255,255,255,.68);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.media-tags-list{display:flex;flex-wrap:wrap;gap:7px}
+.media-tag-chip{display:inline-flex;align-items:center;gap:7px;min-height:27px;padding:3px 7px 3px 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;color:#fff;background:rgba(255,255,255,.11);font-size:12px}
+.media-tag-chip button{width:17px;height:17px;padding:0;border:0;border-radius:50%;color:inherit;background:rgba(255,255,255,.16);font-size:15px;line-height:1;cursor:pointer}
+.media-tags-form{display:flex;gap:8px;margin-top:10px}
+.media-tags-form input{flex:1;min-width:0;height:34px;padding:0 11px;border:1px solid rgba(255,255,255,.16);border-radius:9px;outline:none;color:#fff;background:rgba(255,255,255,.09);font:inherit;font-size:12px}
+.media-tags-form input:focus{border-color:#78aaff}
+.media-tags-form button{min-width:56px;border:0;border-radius:9px;color:#fff;background:#3478f6;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.media-tags-form button:disabled{opacity:.45;cursor:default}
+.media-tags-hint{margin:7px 0 0;color:rgba(255,255,255,.52);font-size:10px}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.card-tags span{max-width:92px;overflow:hidden;padding:2px 6px;border-radius:999px;color:var(--mac-text-dim);background:rgba(118,118,128,.12);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.card-tags .card-tags-more{background:transparent}
+@media(max-width:680px){.media-tags-panel{bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);padding:12px;border-radius:14px}.media-tags-form input,.media-tags-form button{min-height:38px;height:38px}}
