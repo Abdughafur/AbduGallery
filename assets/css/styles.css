@@ -1619,6 +1619,7 @@ body {
 
 @media (max-width: 920px) {
   .sidebar {
+    left: -244px;
     width: 244px;
   }
 
