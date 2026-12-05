@@ -61,6 +61,7 @@ const els = {
   bulkBar: document.getElementById("bulkBar"),
   selectedCount: document.getElementById("selectedCount"),
   bulkDeleteBtn: document.getElementById("bulkDeleteBtn"),
+  bulkDownloadBtn: document.getElementById("bulkDownloadBtn"),
   bulkFavoriteBtn: document.getElementById("bulkFavoriteBtn"),
   bulkMoveBtn: document.getElementById("bulkMoveBtn"),
   clearSelectionBtn: document.getElementById("clearSelectionBtn"),
@@ -522,6 +523,7 @@ function createCard(item, index) {
       restore: restoreItem,
       deleteItem: deleteItemFromModal,
       updateTags,
+      hasTrashItems: state.media.some((mediaItem) => mediaItem.deleted),
     });
   };
 
@@ -848,6 +850,37 @@ async function bulkDelete() {
   }
 }
 
+async function bulkDownload() {
+  const selectedItems = state.media.filter((item) => state.selectedIds.has(item.id));
+  if (selectedItems.length === 0) return;
+
+  let downloaded = 0;
+  selectedItems.forEach((item) => {
+    if (!item.file) return;
+    const url = URL.createObjectURL(item.file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = item.name || `media-${item.date || Date.now()}`;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    downloaded += 1;
+  });
+
+  if (downloaded === 0) {
+    await showDialog({
+      title: "Download Unavailable",
+      message: "The selected media files could not be downloaded.",
+      confirmText: "OK",
+    });
+    return;
+  }
+
+  clearSelection();
+}
+
 async function bulkFavorite() {
   const ids = [...state.selectedIds];
   if (ids.length === 0) return;
@@ -1059,6 +1092,7 @@ function bindEvents() {
   });
 
   els.bulkDeleteBtn.addEventListener("click", bulkDelete);
+  els.bulkDownloadBtn.addEventListener("click", bulkDownload);
   els.bulkFavoriteBtn.addEventListener("click", bulkFavorite);
   els.bulkMoveBtn.addEventListener("click", bulkMoveToAlbum);
   els.clearSelectionBtn.addEventListener("click", clearSelection);
