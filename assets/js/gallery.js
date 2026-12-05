@@ -25,6 +25,7 @@ const state = {
   observer: null,
   generatedAlbums: new Set([DEFAULT_ALBUM]),
   newestFirst: true,
+  appearance: "system",
 };
 
 const els = {
@@ -38,6 +39,14 @@ const els = {
   itemCount: document.getElementById("itemCount"),
   gridSize: document.getElementById("gridSize"),
   sortToggle: document.getElementById("sortToggle"),
+  settingsBtn: document.getElementById("settingsBtn"),
+  settingsSheet: document.getElementById("settingsSheet"),
+  settingsBackdrop: document.getElementById("settingsBackdrop"),
+  settingsCloseBtn: document.getElementById("settingsCloseBtn"),
+  appearanceSelect: document.getElementById("appearanceSelect"),
+  settingsGridSize: document.getElementById("settingsGridSize"),
+  settingsSort: document.getElementById("settingsSort"),
+  resetSettingsBtn: document.getElementById("resetSettingsBtn"),
   fileInput: document.getElementById("fileInput"),
   grid: document.getElementById("grid"),
   emptyHint: document.getElementById("emptyHint"),
@@ -777,6 +786,80 @@ function closeMobileMenu() {
   document.body.classList.remove("collections-open");
 }
 
+
+const SETTINGS_KEY = "abdugallery.preferences.v1";
+const DEFAULT_SETTINGS = { appearance: "system", gridSize: 184, newestFirst: true };
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    state.appearance = ["system", "light", "dark"].includes(saved.appearance)
+      ? saved.appearance
+      : DEFAULT_SETTINGS.appearance;
+    state.newestFirst = typeof saved.newestFirst === "boolean"
+      ? saved.newestFirst
+      : DEFAULT_SETTINGS.newestFirst;
+    const gridSize = Number(saved.gridSize);
+    els.gridSize.value = String(
+      Number.isFinite(gridSize) && gridSize >= 128 && gridSize <= 260
+        ? gridSize
+        : DEFAULT_SETTINGS.gridSize,
+    );
+  } catch {
+    state.appearance = DEFAULT_SETTINGS.appearance;
+    state.newestFirst = DEFAULT_SETTINGS.newestFirst;
+    els.gridSize.value = String(DEFAULT_SETTINGS.gridSize);
+  }
+  applyAppearance();
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      appearance: state.appearance,
+      gridSize: Number(els.gridSize.value),
+      newestFirst: state.newestFirst,
+    }));
+  } catch (error) {
+    console.warn("Could not save preferences:", error);
+  }
+}
+
+function applyAppearance() {
+  if (state.appearance === "system") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.dataset.theme = state.appearance;
+  }
+}
+
+function openSettings() {
+  els.appearanceSelect.value = state.appearance;
+  els.settingsGridSize.value = els.gridSize.value;
+  els.settingsSort.value = state.newestFirst ? "newest" : "oldest";
+  els.settingsSheet.classList.add("active");
+  els.settingsSheet.setAttribute("aria-hidden", "false");
+  document.body.classList.add("settings-open");
+  els.settingsCloseBtn.focus();
+}
+
+function closeSettings() {
+  els.settingsSheet.classList.remove("active");
+  els.settingsSheet.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("settings-open");
+  els.settingsBtn?.focus();
+}
+
+function resetSettings() {
+  state.appearance = DEFAULT_SETTINGS.appearance;
+  state.newestFirst = DEFAULT_SETTINGS.newestFirst;
+  els.gridSize.value = String(DEFAULT_SETTINGS.gridSize);
+  applyAppearance();
+  saveSettings();
+  render();
+  openSettings();
+}
+
 function bindEvents() {
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => setView(btn.dataset.view));
@@ -785,6 +868,25 @@ function bindEvents() {
   els.burgerMenu.addEventListener("click", toggleMobileMenu);
   els.overlay.addEventListener("click", closeMobileMenu);
   els.addAlbumBtn.addEventListener("click", addAlbum);
+  els.settingsBtn.addEventListener("click", openSettings);
+  els.settingsCloseBtn.addEventListener("click", closeSettings);
+  els.settingsBackdrop.addEventListener("click", closeSettings);
+  els.appearanceSelect.addEventListener("change", () => {
+    state.appearance = els.appearanceSelect.value;
+    applyAppearance();
+    saveSettings();
+  });
+  els.settingsGridSize.addEventListener("input", () => {
+    els.gridSize.value = els.settingsGridSize.value;
+    els.grid.style.setProperty("--tile-size", `${els.gridSize.value}px`);
+    saveSettings();
+  });
+  els.settingsSort.addEventListener("change", () => {
+    state.newestFirst = els.settingsSort.value === "newest";
+    saveSettings();
+    render();
+  });
+  els.resetSettingsBtn.addEventListener("click", resetSettings);
 
   document.querySelectorAll("[data-mobile-action]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -825,10 +927,12 @@ function bindEvents() {
 
   els.gridSize.addEventListener("input", () => {
     els.grid.style.setProperty("--tile-size", `${els.gridSize.value}px`);
+    saveSettings();
   });
 
   els.sortToggle.addEventListener("click", () => {
     state.newestFirst = !state.newestFirst;
+    saveSettings();
     render();
   });
 
@@ -876,7 +980,8 @@ function bindEvents() {
     if (isTyping && event.key !== "Escape") return;
 
     if (event.key === "Escape") {
-      if (modal.isOpen()) modal.close();
+      if (els.settingsSheet.classList.contains("active")) closeSettings();
+      else if (modal.isOpen()) modal.close();
       else if (state.selectedIds.size) clearSelection();
       else closeMobileMenu();
     }
@@ -893,6 +998,7 @@ function bindEvents() {
   window.addEventListener("beforeunload", revokeRenderUrls);
 }
 
+loadSettings();
 bindEvents();
 refreshMedia();
 
