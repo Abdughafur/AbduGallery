@@ -1996,7 +1996,7 @@ body {
     z-index: 1110;
     top: 0;
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    left: -min(290px, 86vw);
+    left: calc(-1 * min(290px, 86vw));
     width: min(290px, 86vw);
     height: auto;
     padding: 28px 13px 18px;
