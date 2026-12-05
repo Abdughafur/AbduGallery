@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f5f7" />
+  <meta name="color-scheme" content="light dark" />
   <title>AbduGallery</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
@@ -160,6 +161,23 @@
     <section class="content" aria-label="Media content">
       <input id="fileInput" type="file" hidden multiple accept="image/*,video/*" />
 
+      <div class="library-toolbar" id="libraryToolbar">
+        <div class="library-heading">
+          <div class="library-eyebrow">YOUR COLLECTION</div>
+          <div class="library-title-row">
+            <h1 id="sectionHeading">All Media</h1>
+            <span class="item-count" id="itemCount">0 items</span>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <label class="density-control" for="gridSize">
+            <span>Thumbnail size</span>
+            <input id="gridSize" type="range" min="128" max="260" value="184" step="8" />
+          </label>
+          <button class="toolbar-button" id="sortToggle" type="button">Newest first</button>
+        </div>
+      </div>
+
       <div class="bulk-bar" id="bulkBar">
         <span id="selectedCount">0 selected</span>
         <button id="bulkFavoriteBtn" type="button">Favorite</button>
@@ -190,7 +208,7 @@
           </svg>
         </div>
         <h2>AbduGallery</h2>
-        <p class="version">Version 2.0 Build</p>
+        <p class="version">Version 2.1 Beta</p>
         <p>
           AbduGallery — a modern, macOS-inspired media gallery built with HTML, CSS, and JavaScript. Designed for smooth
           performance, elegant UI, and seamless media management. Created by Abdughafur. </p>
