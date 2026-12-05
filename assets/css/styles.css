@@ -506,6 +506,11 @@ main {
   text-align: center;
 }
 
+/* The author-level flex display must not override the HTML hidden state. */
+.empty-state[hidden] {
+  display: none !important;
+}
+
 .empty-state svg {
   width: 56px;
   height: 56px;
