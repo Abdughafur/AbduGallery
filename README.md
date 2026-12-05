@@ -11,6 +11,7 @@ This beta focuses on bringing the desktop browsing experience closer to macOS Ph
 ### Interface updates
 - Refined macOS-style sidebar, toolbar, typography, spacing, and selection states.
 - Photo-first thumbnail grid with reduced card decoration.
+- Day-based library sections (currently based on the file's stored import date, not EXIF capture metadata).
 - Adjustable thumbnail size.
 - Newest-first and oldest-first sorting.
 - Light and dark appearances that follow the operating system preference.
